@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuizTime — Web Development Quiz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- ====================================================================
+       SECTION 1: STYLES & DESIGN TOKENS
+       ==================================================================== -->
+  <style>
+    :root {
+      --bg: #f6f4ff;
+      --fg: #18182f;
+      --muted-fg: #5b5c7a;
+      --card: rgba(255, 255, 255, 0.92);
+      --surface: #f1efff;
+      --border: #dfdcf4;
+      --muted: #ebe8fa;
+      --brand-start: #7c3aed;
+      --brand-end: #2563eb;
+      --brand-gradient: linear-gradient(135deg, var(--brand-start), var(--brand-end));
+      --success: #16a34a;
+      --success-soft: #dcfce7;
+      --success-fg: #14532d;
+      --warning: #f97316;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --danger-fg: #7f1d1d;
+      --shadow-card: 0 20px 50px -24px rgba(124, 58, 237, 0.26), 0 6px 20px -10px rgba(24, 24, 47, 0.1);
+      --shadow-glow: 0 12px 30px -10px rgba(124, 58, 237, 0.48);
+      --orb-1: rgba(167, 139, 250, 0.35);
+      --orb-2: rgba(96, 165, 250, 0.34);
+      --orb-3: rgba(56, 189, 248, 0.22);
+    }
+
+    html.dark {
+      color-scheme: dark;
+      --bg: #0f1021;
+      --fg: #f4f5ff;
+      --muted-fg: #a4a7c8;
+      --card: rgba(25, 27, 50, 0.9);
+      --surface: #202344;
+      --border: rgba(255, 255, 255, 0.12);
+      --muted: #242748;
+      --brand-start: #9366ff;
+      --brand-end: #4f8cff;
+      --success: #22c55e;
+      --success-soft: rgba(34, 197, 94, 0.18);
+      --success-fg: #bbf7d0;
+      --warning: #fb923c;
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.2);
+      --danger-fg: #fecaca;
+      --shadow-card: 0 24px 60px -24px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.06);
+      --shadow-glow: 0 14px 36px -10px rgba(147, 102, 255, 0.55);
+      --orb-1: rgba(124, 58, 237, 0.28);
+      --orb-2: rgba(37, 99, 235, 0.26);
+      --orb-3: rgba(14, 165, 233, 0.18);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Inter", system-ui, sans-serif;
+      color: var(--fg);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(48rem 48rem at 12% 14%, var(--orb-1), transparent 62%),
+        radial-gradient(44rem 44rem at 88% 18%, var(--orb-2), transparent 60%),
+        radial-gradient(40rem 40rem at 52% 96%, var(--orb-3), transparent 62%);
+      background-size: 160% 160%;
+      animation: bgDrift 18s ease-in-out infinite;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 240ms ease, color 240ms ease;
+    }
+
+    h1, h2, h3 { font-family: "Poppins", "Inter", system-ui, sans-serif; margin: 0; }
+    .hidden { display: none !important; }
+
+    /* Header */
+    header {
+      width: 100%;
+      max-width: 44rem;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 0.65rem; font-family: "Poppins", sans-serif; font-weight: 700; font-size: 1.15rem; }
+    .brand-icon {
+      width: 2.25rem; height: 2.25rem; border-radius: 0.75rem;
+      background: var(--brand-gradient); color: #fff;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .brand-text { background: var(--brand-gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+    .theme-btn {
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      padding: 0.45rem 0.9rem; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--card); color: var(--fg);
+      font-size: 0.8rem; font-weight: 600; cursor: pointer;
+      transition: transform 170ms ease, box-shadow 190ms ease, border-color 180ms ease;
+    }
+    .theme-btn:hover { transform: translateY(-2px); border-color: var(--brand-start); }
+    .theme-btn:focus-visible, .btn:focus-visible, .option-btn:focus-visible {
+      outline: 2px solid var(--brand-start); outline-offset: 2px;
+    }
+
+    /* Main layout */
+    main {
+      width: 100%; max-width: 44rem; margin: 0 auto; padding: 1.25rem 1rem 2.5rem;
+      flex: 1; display: flex; align-items: center; justify-content: center;
+    }
+
+    .card {
+      width: 100%; background: var(--card); border: 1px solid var(--border);
+      border-radius: 1.5rem; box-shadow: var(--shadow-card);
+      backdrop-filter: blur(14px); padding: 1.5rem;
+    }
+    @media (min-width: 640px) { .card { padding: 2.25rem; } }
+
+    .screen-in { animation: screenIn 360ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .card-in { animation: cardInRight 340ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .card-out { animation: cardOutLeft 210ms cubic-bezier(0.4, 0, 1, 1) both; }
+
+    /* Start Screen */
+    .start-card { max-width: 36rem; text-align: center; }
+    .start-logo { width: 4rem; height: 4rem; border-radius: 1.15rem; margin: 0 auto 1.25rem; box-shadow: var(--shadow-glow); }
+    .start-title { font-size: clamp(2.25rem, 6vw, 3rem); font-weight: 800; letter-spacing: -0.02em; }
+    .start-tagline { margin: 0.75rem auto 0; max-width: 28rem; color: var(--muted-fg); line-height: 1.6; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 1.5rem;
+      padding: 0.5rem 1rem; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface);
+      font-size: 0.875rem; font-weight: 600;
+    }
+    .kbd-hint { margin-top: 1.35rem; font-size: 0.75rem; color: var(--muted-fg); }
+    kbd { padding: 0.1rem 0.35rem; border-radius: 0.35rem; border: 1px solid var(--border); background: var(--surface); font-family: monospace; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+      padding: 0.9rem 1.75rem; border-radius: 1rem; border: none;
+      font-family: "Inter", sans-serif; font-size: 0.95rem; font-weight: 600; cursor: pointer;
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, opacity 180ms ease;
+    }
+    .btn-primary { background: var(--brand-gradient); color: #fff; }
+    .btn-primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: var(--shadow-glow); }
+    .btn-primary:active:not(:disabled) { transform: scale(0.97); }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-secondary { background: var(--card); color: var(--fg); border: 2px solid var(--border); }
+    .btn-secondary:hover { transform: translateY(-2px); border-color: var(--brand-start); }
+
+    /* Quiz Screen */
+    .quiz-wrap { width: 100%; }
+    .quiz-topbar { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+    .progress-col { flex: 1; min-width: 0; }
+    .progress-meta { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; font-size: 0.875rem; font-weight: 600; }
+    .cat-pill { background: var(--surface); border: 1px solid var(--border); padding: 0.15rem 0.7rem; border-radius: 999px; font-size: 0.75rem; }
+    .progress-track { height: 0.6rem; border-radius: 999px; background: var(--muted); overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 999px; background: var(--brand-gradient); transition: width 450ms ease-out; }
+
+    /* Circular Timer */
+    .timer-box { position: relative; width: 3.5rem; height: 3.5rem; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; }
+    .timer-box svg { width: 3.5rem; height: 3.5rem; transform: rotate(-90deg); }
+    .timer-track { fill: none; stroke: var(--muted); stroke-width: 5; }
+    .timer-ring { fill: none; stroke-width: 5; stroke-linecap: round; transition: stroke-dashoffset 450ms linear, stroke 300ms ease; }
+    .timer-label { position: absolute; font-size: 0.85rem; font-weight: 700; font-variant-numeric: tabular-nums; transition: color 300ms ease; }
+
+    /* Options */
+    .question-text { font-size: clamp(1.15rem, 3vw, 1.45rem); line-height: 1.4; }
+    .options-list { display: grid; gap: 0.75rem; margin-top: 1.35rem; }
+    .option-btn {
+      display: flex; align-items: center; gap: 0.85rem; width: 100%; text-align: left;
+      padding: 0.9rem 1.1rem; border-radius: 1rem; border: 2px solid var(--border);
+      background: var(--surface); color: var(--fg); font-size: 0.95rem; font-weight: 500;
+      cursor: pointer; animation: optionIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      transition: transform 170ms ease, box-shadow 190ms ease, border-color 180ms ease, background-color 180ms ease;
+    }
+    .option-btn:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--brand-start); box-shadow: 0 10px 24px -14px rgba(124, 58, 237, 0.45); }
+    .option-btn:active:not(:disabled) { transform: scale(0.985); }
+    .option-btn:disabled { cursor: default; }
+    .option-key {
+      width: 1.75rem; height: 1.75rem; flex-shrink: 0; border-radius: 0.5rem;
+      border: 1px solid var(--border); background: var(--card); color: var(--muted-fg);
+      display: inline-flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700;
+    }
+    .option-btn.is-correct { border-color: var(--success); background: var(--success-soft); color: var(--success-fg); animation: correctPulse 520ms ease-out; }
+    .option-btn.is-correct .option-key { background: var(--success); border-color: var(--success); color: #fff; }
+    .option-btn.is-wrong { border-color: var(--danger); background: var(--danger-soft); color: var(--danger-fg); animation: wrongShake 380ms ease-in-out; }
+    .option-btn.is-wrong .option-key { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .option-btn.is-dimmed { opacity: 0.6; }
+
+    .quiz-footer {
+      margin-top: 1.4rem; display: flex; flex-direction: column; gap: 0.9rem;
+    }
+    @media (min-width: 640px) {
+      .quiz-footer { flex-direction: row; align-items: center; justify-content: space-between; }
+    }
+    .feedback-msg { min-height: 1.4rem; font-size: 0.875rem; font-weight: 600; color: var(--muted-fg); }
+    .feedback-msg.ok { color: var(--success); }
+    .feedback-msg.err { color: var(--danger); }
+
+    /* Result Screen */
+    .result-wrap { width: 100%; display: grid; gap: 1.25rem; }
+    .result-card { text-align: center; }
+    .score-ring-box { position: relative; width: 9rem; height: 9rem; margin: 0 auto; display: flex; align-items: center; justify-content: center; }
+    .score-ring-box svg { width: 9rem; height: 9rem; transform: rotate(-90deg); }
+    .score-ring-text { position: absolute; display: flex; flex-direction: column; align-items: center; }
+    .score-big { font-family: "Poppins", sans-serif; font-size: 2rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .score-pct { font-size: 0.78rem; font-weight: 600; color: var(--muted-fg); }
+    .result-heading { margin-top: 1.1rem; font-size: clamp(1.85rem, 5vw, 2.35rem); font-weight: 800; }
+    .result-sub { margin: 0.4rem auto 0; max-width: 26rem; color: var(--muted-fg); font-size: 0.95rem; }
+    .summary-grid { margin-top: 1.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem; }
+    .summary-box { padding: 1rem; border-radius: 1rem; }
+    .summary-box.correct { background: var(--success-soft); color: var(--success-fg); }
+    .summary-box.wrong { background: var(--danger-soft); color: var(--danger-fg); }
+    .summary-val { font-family: "Poppins", sans-serif; font-size: 1.6rem; font-weight: 700; margin-top: 0.25rem; }
+    .result-actions { margin-top: 1.5rem; display: flex; flex-direction: column; gap: 0.75rem; justify-content: center; }
+    @media (min-width: 640px) { .result-actions { flex-direction: row; } }
+
+    /* Review List */
+    .review-list { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: 0.75rem; }
+    .review-item { padding: 1rem; border-radius: 1rem; border: 1px solid var(--border); background: var(--surface); text-align: left; }
+    .review-q { font-weight: 600; font-size: 0.9rem; margin: 0 0 0.5rem; }
+    .review-a { font-size: 0.84rem; margin: 0.2rem 0 0; font-weight: 500; }
+    .text-ok { color: var(--success); }
+    .text-err { color: var(--danger); }
+
+    #confetti-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50; }
+
+    @keyframes bgDrift { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+    @keyframes screenIn { from { opacity: 0; transform: translateY(10px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes cardInRight { from { opacity: 0; transform: translateX(36px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes cardOutLeft { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(-36px); } }
+    @keyframes optionIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes correctPulse {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.5); }
+      50% { transform: scale(1.018); box-shadow: 0 0 0 10px rgba(22, 163, 74, 0); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(22, 163, 74, 0); }
+    }
+    @keyframes wrongShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(3px); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- ====================================================================
+       SECTION 2: HEADER & SCREENS MARKUP
+       ==================================================================== -->
+  <header>
+    <div class="brand">
+      <span class="brand-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+          <circle cx="11.5" cy="11.5" r="7"></circle>
+          <path d="M11.5 7.8v3.9l2.6 1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+          <path d="m17 17 3 3" stroke-linecap="round"></path>
+        </svg>
+      </span>
+      <span>Quiz<span class="brand-text">Time</span></span>
+    </div>
+    <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle color theme" aria-pressed="false">
+      Dark
+    </button>
+  </header>
+
+  <main>
+    <!-- START SCREEN -->
+    <section id="start-screen" class="card start-card screen-in" aria-labelledby="start-title">
+      <div class="brand-icon start-logo" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+          <circle cx="11.5" cy="11.5" r="7"></circle>
+          <path d="M11.5 7.8v3.9l2.6 1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+          <path d="m17 17 3 3" stroke-linecap="round"></path>
+        </svg>
+      </div>
+      <h1 id="start-title" class="start-title">Quiz<span class="brand-text">Time</span></h1>
+      <p class="start-tagline">
+        Sharpen your web development instincts across HTML, CSS, JavaScript, and Git — 10 timed questions, 15 seconds each.
+      </p>
+      <div class="badge">Best Score: <strong id="start-best">0 / 10</strong></div>
+      <div style="margin-top: 1.75rem;">
+        <button id="start-btn" class="btn btn-primary" type="button">Start Quiz &rarr;</button>
+      </div>
+      <p class="kbd-hint">Press <kbd>1</kbd>–<kbd>4</kbd> to choose an option and <kbd>Enter</kbd> to advance.</p>
+    </section>
+
+    <!-- QUIZ SCREEN -->
+    <section id="quiz-screen" class="quiz-wrap screen-in hidden" aria-label="Quiz question">
+      <div class="quiz-topbar">
+        <div class="progress-col">
+          <div class="progress-meta">
+            <span id="question-counter">Question 1 of 10</span>
+            <span id="question-category" class="cat-pill">HTML</span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="10">
+            <div id="progress-fill" class="progress-fill" style="width: 10%"></div>
+          </div>
+        </div>
+        <div class="timer-box" role="timer" aria-label="15 seconds remaining">
+          <svg viewBox="0 0 60 60" aria-hidden="true">
+            <circle class="timer-track" cx="30" cy="30" r="24"></circle>
+            <circle id="timer-ring" class="timer-ring" cx="30" cy="30" r="24"></circle>
+          </svg>
+          <span id="timer-label" class="timer-label">15s</span>
+        </div>
+      </div>
+
+      <div id="question-card" class="card card-in">
+        <h2 id="question-text" class="question-text"></h2>
+        <div id="options-container" class="options-list" role="group" aria-label="Answer choices"></div>
+        <div class="quiz-footer">
+          <div id="feedback-msg" class="feedback-msg" aria-live="polite">Choose an answer or press keys 1–4</div>
+          <button id="next-btn" class="btn btn-primary" type="button" disabled>Next &rarr;</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULT SCREEN -->
+    <section id="result-screen" class="result-wrap screen-in hidden" aria-labelledby="result-heading">
+      <div class="card result-card">
+        <div class="score-ring-box">
+          <svg viewBox="0 0 130 130" aria-hidden="true">
+            <defs>
+              <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="var(--brand-start)"></stop>
+                <stop offset="100%" stop-color="var(--brand-end)"></stop>
+              </linearGradient>
+            </defs>
+            <circle cx="65" cy="65" r="54" fill="none" stroke="var(--muted)" stroke-width="10"></circle>
+            <circle id="score-ring" cx="65" cy="65" r="54" fill="none" stroke="url(#scoreGrad)" stroke-width="10" stroke-linecap="round"></circle>
+          </svg>
+          <div class="score-ring-text">
+            <span id="score-counter" class="score-big">0/10</span>
+            <span id="score-percent" class="score-pct">0%</span>
+          </div>
+        </div>
+
+        <h1 id="result-heading" class="result-heading brand-text">Excellent!</h1>
+        <p id="result-subtitle" class="result-sub"></p>
+        <div class="badge">Best Score: <strong id="result-best">0 / 10</strong></div>
+
+        <div class="summary-grid">
+          <div class="summary-box correct">
+            <div>Correct</div>
+            <div id="summary-correct" class="summary-val">0</div>
+          </div>
+          <div class="summary-box wrong">
+            <div>Wrong</div>
+            <div id="summary-wrong" class="summary-val">0</div>
+          </div>
+        </div>
+
+        <div class="result-actions">
+          <button id="restart-btn" class="btn btn-primary" type="button">Restart</button>
+          <button id="review-toggle-btn" class="btn btn-secondary" type="button" aria-expanded="false">Review Answers</button>
+        </div>
+      </div>
+
+      <div id="review-panel" class="card hidden">
+        <h2>Review Answers</h2>
+        <ol id="review-list" class="review-list"></ol>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* ====================================================================
+       SECTION 3: QUESTIONS ARRAY
+       Single JavaScript array holding all 10 web development questions.
+       Each object has: { question, options: [4 strings], answer, category }.
+       ==================================================================== */
+    const questions = [
+      {
+        question: "Which HTML element is most appropriate for the primary navigation links of a page?",
+        options: ["<section>", "<nav>", "<header>", "<aside>"],
+        answer: "<nav>",
+        category: "HTML",
+      },
+      {
+        question: "Which attribute makes an HTML form input mandatory before the form can be submitted?",
+        options: ["validate", "mandatory", "required", "checked"],
+        answer: "required",
+        category: "HTML",
+      },
+      {
+        question: "In CSS Flexbox, which property aligns flex items along the cross axis?",
+        options: ["justify-content", "align-items", "flex-direction", "order"],
+        answer: "align-items",
+        category: "CSS",
+      },
+      {
+        question: "Which CSS unit is always relative to the root element's font size?",
+        options: ["em", "rem", "vh", "%"],
+        answer: "rem",
+        category: "CSS",
+      },
+      {
+        question: "What does `box-sizing: border-box` change about how an element's width is calculated?",
+        options: [
+          "It includes padding and border inside the declared width",
+          "It adds margin to the declared width",
+          "It collapses all borders between adjacent elements",
+          "It locks the width to the viewport width",
+        ],
+        answer: "It includes padding and border inside the declared width",
+        category: "CSS",
+      },
+      {
+        question: "Which JavaScript array method creates a new array with all elements that pass a test function?",
+        options: ["map()", "forEach()", "filter()", "reduce()"],
+        answer: "filter()",
+        category: "JavaScript",
+      },
+      {
+        question: "What is the key difference between `===` and `==` in JavaScript?",
+        options: [
+          "`===` compares both value and type without type coercion",
+          "`===` only works on primitive numbers",
+          "`==` is faster because it skips type checks",
+          "`===` performs a deep comparison on objects",
+        ],
+        answer: "`===` compares both value and type without type coercion",
+        category: "JavaScript",
+      },
+      {
+        question: "Which keyword inside an `async` function pauses execution until a Promise settles?",
+        options: ["yield", "defer", "await", "pause"],
+        answer: "await",
+        category: "JavaScript",
+      },
+      {
+        question: "Which Git command stages modified files so they are included in the next commit?",
+        options: ["git commit", "git add", "git push", "git init"],
+        answer: "git add",
+        category: "Git",
+      },
+      {
+        question: "Which Git command creates a new branch and immediately switches to it?",
+        options: [
+          "git branch -d feature",
+          "git merge feature",
+          "git switch -c feature",
+          "git status feature",
+        ],
+        answer: "git switch -c feature",
+        category: "Git",
+      },
+    ];
+
+    /* ====================================================================
+       SECTION 4: SCORE LOGIC (IF / ELSE CONDITIONS) & STORAGE
+       - 8-10:    "Excellent!" (plus confetti celebration)
+       - 5-7:     "Good job!"
+       - below 5: "Keep practicing!"
+       ==================================================================== */
+    const QUESTION_SECONDS = 15;
+    const HIGH_SCORE_KEY = "quiztime_high_score";
+    const THEME_KEY = "quiztime_theme";
+
+    function evaluateScore(score, total) {
+      let message;
+      let subtitle;
+
+      if (score >= 8) {
+        message = "Excellent!";
+        subtitle = "Outstanding command of modern web fundamentals.";
+      } else if (score >= 5) {
+        message = "Good job!";
+        subtitle = "Solid foundation — review the missed items to level up.";
+      } else {
+        message = "Keep practicing!";
+        subtitle = "Every run builds fluency — review the answers and try again.";
+      }
+
+      return {
+        score,
+        total,
+        wrong: total - score,
+        percentage: Math.round((score / total) * 100),
+        message,
+        subtitle,
+        celebrate: score >= 8,
+      };
+    }
+
+    function getHighScore() {
+      const n = parseInt(localStorage.getItem(HIGH_SCORE_KEY) || "0", 10);
+      return Number.isFinite(n) && n >= 0 ? n : 0;
+    }
+
+    function updateHighScore(score) {
+      const best = Math.max(getHighScore(), score);
+      localStorage.setItem(HIGH_SCORE_KEY, String(best));
+      return best;
+    }
+
+    /* ====================================================================
+       SECTION 5: QUIZ STATE, TIMER, NEXT HANDLER & UI RENDERING
+       ==================================================================== */
+    let currentIndex = 0;
+    let timeLeft = QUESTION_SECONDS;
+    let timerId = null;
+    let isRevealed = false;
+    let isTransitioning = false;
+    let answers = [];
+
+    const startScreen = document.getElementById("start-screen");
+    const quizScreen = document.getElementById("quiz-screen");
+    const resultScreen = document.getElementById("result-screen");
+    const questionCard = document.getElementById("question-card");
+    const questionCounter = document.getElementById("question-counter");
+    const questionCategory = document.getElementById("question-category");
+    const progressFill = document.getElementById("progress-fill");
+    const timerRing = document.getElementById("timer-ring");
+    const timerLabel = document.getElementById("timer-label");
+    const questionText = document.getElementById("question-text");
+    const optionsContainer = document.getElementById("options-container");
+    const feedbackMsg = document.getElementById("feedback-msg");
+    const nextBtn = document.getElementById("next-btn");
+    const themeToggle = document.getElementById("theme-toggle");
+
+    const TIMER_CIRCUMFERENCE = 2 * Math.PI * 24;
+    timerRing.style.strokeDasharray = String(TIMER_CIRCUMFERENCE);
+    const SCORE_CIRCUMFERENCE = 2 * Math.PI * 54;
+
+    function applyTheme(theme) {
+      const dark = theme === "dark";
+      document.documentElement.classList.toggle("dark", dark);
+      themeToggle.textContent = dark ? "Light" : "Dark";
+      themeToggle.setAttribute("aria-pressed", String(dark));
+      localStorage.setItem(THEME_KEY, theme);
+    }
+
+    applyTheme(localStorage.getItem(THEME_KEY) || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+    themeToggle.addEventListener("click", () => {
+      applyTheme(document.documentElement.classList.contains("dark") ? "light" : "dark");
+    });
+
+    function refreshStartBest() {
+      document.getElementById("start-best").textContent = `${getHighScore()} / ${questions.length}`;
+    }
+    refreshStartBest();
+
+    function updateTimerUI() {
+      const ratio = Math.max(0, timeLeft) / QUESTION_SECONDS;
+      timerRing.style.strokeDashoffset = String(TIMER_CIRCUMFERENCE * (1 - ratio));
+      const color = timeLeft > 10 ? "var(--success)" : timeLeft > 5 ? "var(--warning)" : "var(--danger)";
+      timerRing.style.stroke = color;
+      timerLabel.style.color = color;
+      timerLabel.textContent = `${timeLeft}s`;
+    }
+
+    function stopTimer() {
+      if (timerId !== null) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    }
+
+    function startTimer() {
+      stopTimer();
+      timeLeft = QUESTION_SECONDS;
+      updateTimerUI();
+      timerId = setInterval(() => {
+        timeLeft -= 1;
+        updateTimerUI();
+        if (timeLeft <= 0) {
+          stopTimer();
+          handleTimeout();
+        }
+      }, 1000);
+    }
+
+    function renderQuestion() {
+      const q = questions[currentIndex];
+      isRevealed = false;
+      nextBtn.disabled = true;
+      nextBtn.textContent = currentIndex === questions.length - 1 ? "Finish" : "Next \u2192";
+
+      questionCounter.textContent = `Question ${currentIndex + 1} of ${questions.length}`;
+      questionCategory.textContent = q.category;
+      progressFill.style.width = `${((currentIndex + 1) / questions.length) * 100}%`;
+      questionText.textContent = q.question;
+      feedbackMsg.textContent = "Choose an answer or press keys 1\u20134";
+      feedbackMsg.className = "feedback-msg";
+
+      optionsContainer.innerHTML = "";
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        btn.style.animationDelay = `${idx * 65}ms`;
+        btn.innerHTML = `<span class="option-key" aria-hidden="true">${idx + 1}</span><span></span>`;
+        btn.querySelector("span:last-child").textContent = opt;
+        btn.addEventListener("click", () => selectOption(opt));
+        optionsContainer.appendChild(btn);
+      });
+
+      questionCard.classList.remove("card-out", "card-in");
+      void questionCard.offsetWidth;
+      questionCard.classList.add("card-in");
+      startTimer();
+    }
+
+    function revealOptions(chosen, timedOut) {
+      const q = questions[currentIndex];
+      const buttons = optionsContainer.querySelectorAll(".option-btn");
+      buttons.forEach((btn, idx) => {
+        const opt = q.options[idx];
+        btn.disabled = true;
+        if (opt === q.answer) {
+          btn.classList.add("is-correct");
+        } else if (opt === chosen) {
+          btn.classList.add("is-wrong");
+        } else {
+          btn.classList.add("is-dimmed");
+        }
+      });
+
+      if (timedOut) {
+        feedbackMsg.textContent = `Time's up! Correct answer: ${q.answer}`;
+        feedbackMsg.className = "feedback-msg err";
+      } else if (chosen === q.answer) {
+        feedbackMsg.textContent = "Correct! Great work.";
+        feedbackMsg.className = "feedback-msg ok";
+      } else {
+        feedbackMsg.textContent = `Incorrect. Correct answer: ${q.answer}`;
+        feedbackMsg.className = "feedback-msg err";
+      }
+      nextBtn.disabled = false;
+    }
+
+    function selectOption(chosen) {
+      if (isRevealed || isTransitioning) return;
+      stopTimer();
+      isRevealed = true;
+      const q = questions[currentIndex];
+      answers.push({ question: q.question, selected: chosen, correct: q.answer, isCorrect: chosen === q.answer, timedOut: false });
+      revealOptions(chosen, false);
+    }
+
+    function handleTimeout() {
+      if (isRevealed) return;
+      isRevealed = true;
+      const q = questions[currentIndex];
+      answers.push({ question: q.question, selected: null, correct: q.answer, isCorrect: false, timedOut: true });
+      revealOptions(null, true);
+    }
+
+    /**
+     * Next / Finish button handler:
+     * Moves smoothly to the next question once an option is chosen (or timer hits 0).
+     * On the final question, calculates the score with evaluateScore() and opens Results.
+     */
+    function handleNextQuestion() {
+      if (!isRevealed || isTransitioning) return;
+      if (currentIndex >= questions.length - 1) {
+        showResults();
+        return;
+      }
+      isTransitioning = true;
+      questionCard.classList.remove("card-in");
+      questionCard.classList.add("card-out");
+      setTimeout(() => {
+        currentIndex += 1;
+        isTransitioning = false;
+        renderQuestion();
+      }, 210);
+    }
+
+    function showResults() {
+      stopTimer();
+      quizScreen.classList.add("hidden");
+      resultScreen.classList.remove("hidden");
+
+      const correctCount = answers.filter((a) => a.isCorrect).length;
+      const result = evaluateScore(correctCount, questions.length);
+      const best = updateHighScore(result.score);
+
+      document.getElementById("result-heading").textContent = result.message;
+      document.getElementById("result-subtitle").textContent = result.subtitle;
+      document.getElementById("result-best").textContent = `${best} / ${result.total}`;
+      document.getElementById("summary-correct").textContent = String(result.score);
+      document.getElementById("summary-wrong").textContent = String(result.wrong);
+      document.getElementById("score-percent").textContent = `${result.percentage}%`;
+
+      const scoreRing = document.getElementById("score-ring");
+      const scoreCounter = document.getElementById("score-counter");
+      scoreRing.style.strokeDasharray = String(SCORE_CIRCUMFERENCE);
+
+      const start = performance.now();
+      function animateScore(now) {
+        const t = Math.min(1, (now - start) / 900);
+        const eased = 1 - Math.pow(1 - t, 3);
+        scoreCounter.textContent = `${Math.round(eased * result.score)}/${result.total}`;
+        scoreRing.style.strokeDashoffset = String(SCORE_CIRCUMFERENCE * (1 - (eased * result.percentage) / 100));
+        if (t < 1) requestAnimationFrame(animateScore);
+      }
+      requestAnimationFrame(animateScore);
+
+      const reviewList = document.getElementById("review-list");
+      reviewList.innerHTML = "";
+      answers.forEach((a, i) => {
+        const li = document.createElement("li");
+        li.className = "review-item";
+        const qP = document.createElement("p");
+        qP.className = "review-q";
+        qP.textContent = `${i + 1}. ${a.question}`;
+        const userP = document.createElement("p");
+        userP.className = `review-a ${a.isCorrect ? "text-ok" : "text-err"}`;
+        userP.textContent = `Your answer: ${a.timedOut ? "Time's up (no answer)" : a.selected}`;
+        li.append(qP, userP);
+        if (!a.isCorrect) {
+          const rightP = document.createElement("p");
+          rightP.className = "review-a text-ok";
+          rightP.textContent = `Correct answer: ${a.correct}`;
+          li.appendChild(rightP);
+        }
+        reviewList.appendChild(li);
+      });
+
+      document.getElementById("review-panel").classList.add("hidden");
+      document.getElementById("review-toggle-btn").setAttribute("aria-expanded", "false");
+      if (result.celebrate) launchConfetti();
+    }
+
+    function startQuiz() {
+      currentIndex = 0;
+      answers = [];
+      startScreen.classList.add("hidden");
+      resultScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+      renderQuestion();
+    }
+
+    /* ====================================================================
+       SECTION 6: CONFETTI CELEBRATION (SCORE >= 8) & EVENT WIRING
+       ==================================================================== */
+    function launchConfetti() {
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const canvas = document.getElementById("confetti-canvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = innerWidth;
+      canvas.height = innerHeight;
+      const colors = ["#8b5cf6", "#3b82f6", "#22c55e", "#f59e0b", "#ec4899"];
+      const particles = Array.from({ length: 100 }, (_, i) => ({
+        x: i % 2 === 0 ? innerWidth * 0.2 : innerWidth * 0.8,
+        y: innerHeight * 0.28,
+        vx: (i % 2 === 0 ? 1 : -1) * (2 + Math.random() * 6),
+        vy: -(5 + Math.random() * 8),
+        size: 6 + Math.random() * 6,
+        rot: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.22,
+        color: colors[i % colors.length],
+        life: 1,
+      }));
+      function frame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let active = false;
+        for (const p of particles) {
+          if (p.life <= 0) continue;
+          active = true;
+          p.x += p.vx; p.y += p.vy; p.vy += 0.24; p.rot += p.spin;
+          if (p.y > innerHeight * 0.72) p.life -= 0.025;
+          ctx.save(); ctx.globalAlpha = Math.max(0, p.life);
+          ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+          ctx.restore();
+        }
+        if (active) requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    document.getElementById("start-btn").addEventListener("click", startQuiz);
+    document.getElementById("restart-btn").addEventListener("click", startQuiz);
+    nextBtn.addEventListener("click", handleNextQuestion);
+    document.getElementById("review-toggle-btn").addEventListener("click", (e) => {
+      const panel = document.getElementById("review-panel");
+      const open = panel.classList.toggle("hidden") === false;
+      e.currentTarget.setAttribute("aria-expanded", String(open));
+    });
+
+    window.addEventListener("keydown", (event) => {
+      if (quizScreen.classList.contains("hidden")) return;
+      if (event.key >= "1" && event.key <= "4" && !isRevealed && !isTransitioning) {
+        const option = questions[currentIndex].options[Number(event.key) - 1];
+        if (option) selectOption(option);
+      } else if (event.key === "Enter" && isRevealed && !isTransitioning) {
+        handleNextQuestion();
+      }
+    });
+  </script>
+</body>
+</html>
